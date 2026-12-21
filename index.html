@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Píxeles y Coronas</title>
-<meta name="claude:search" content="Prototipo de juego de estrategia en tiempo real con mapa de píxeles, al estilo Civilization. No mueves unidades: eliges el carácter de tu civilización (agresivo, neutral o pacífico), el árbol de tecnologías y respondes a eventos, mientras tus ciudades y tropas actúan solas contra civilizaciones controladas por la máquina, solo o en cooperativo con un amigo. Juego de dios, estrategia, 4X en miniatura.">
+<meta name="claude:search" content="Prototipo de juego de estrategia en tiempo real con mapa de píxeles, al estilo Civilization. No mueves unidades: eliges el carácter de tu civilización (agresivo, expansionista, neutral, creyente o pacífico), el árbol de tecnologías y respondes a eventos, mientras tus ciudades y tropas actúan solas contra civilizaciones controladas por la máquina, solo o en cooperativo con un amigo. Juego de dios, estrategia, 4X en miniatura.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
@@ -43,11 +43,11 @@
         <li><b>Edificios</b>: toca una de tus ciudades para darle una biblioteca, un templo, un cuartel o un mercado. Se pagan con construcción.</li>
         <li><b>Cuidado al ir ganando</b>: si te acercas a una victoria, los bots se alían contra ti, te declaran la guerra y sus espías te sabotean. Cuanto más difícil, antes reaccionan.</li>
         <li><b>Eventos</b>: cartas con dos opciones; si no eliges en 20 segundos, se elige la primera.</li>
-        <li><b>Ganas</b> por conquista (el 40% del mapa o ser el último), ciencia (Proyecto estelar), cultura (36000 puntos) o por puntuación a los 20 minutos.</li>
+        <li><b>Ganas</b> por conquista (la mitad del mapa o ser el último), ciencia (Proyecto estelar), cultura (36000 puntos) o por puntuación a los 20 minutos.</li>
       </ul></details>
       <p>¿Con qué carácter empiezas?</p>
       <div class="dial" id="startDial">
-        <button class="ag" data-d="0">Agresivo</button><button class="ne on" data-d="1">Neutral</button><button class="pa" data-d="2">Pacífico</button>
+        <button class="ag" data-d="0">Agresivo</button><button class="ex" data-d="3">Expansionista</button><button class="ne on" data-d="1">Neutral</button><button class="cr" data-d="4">Creyente</button><button class="pa" data-d="2">Pacífico</button>
       </div>
       <div class="opt"><span>Tu líder</span><div id="leaders" class="row"></div></div>
       <p class="note" id="leadd"></p>
@@ -73,7 +73,7 @@
 <aside id="side" class="locked" inert>
   <div class="box" data-tab="car">
     <h2>Carácter</h2>
-    <div class="dial" id="dial"><button class="ag" data-d="0">Agresivo</button><button class="ne" data-d="1">Neutral</button><button class="pa" data-d="2">Pacífico</button></div>
+    <div class="dial" id="dial"><button class="ag" data-d="0">Agresivo</button><button class="ex" data-d="3">Expansionista</button><button class="ne" data-d="1">Neutral</button><button class="cr" data-d="4">Creyente</button><button class="pa" data-d="2">Pacífico</button></div>
     <div class="bars" id="bars"></div>
     <p class="note" id="reform"></p>
   </div>
