@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Píxeles y Coronas</title>
+<meta name="claude:search" content="Prototipo de juego de estrategia en tiempo real con mapa de píxeles, al estilo Civilization. No mueves unidades: eliges el carácter de tu civilización (agresivo, neutral o pacífico), el árbol de tecnologías y respondes a eventos, mientras tus ciudades y tropas actúan solas contra civilizaciones controladas por la máquina, solo o en cooperativo con un amigo. Juego de dios, estrategia, 4X en miniatura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+  <h1>Píxeles y Coronas</h1>
+  <span id="mecol" title="Tu color"><i></i>Tú</span><span id="clock">00:00</span><span class="note" id="limit">de 20:00</span><span class="note" id="netst"></span>
+  <span class="sp"></span>
+  <button id="pause" title="Pausa (espacio)">Pausa</button>
+  <button id="restart" class="restart" title="Reiniciar la partida">Reiniciar</button>
+  <button id="gear" class="gear" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 1h2v2h1.5v1H12V3h1v1h-1v1.5h1V7h2v2h-2v1.5h-1V12h1v1h-1v-1h-1.5v1H9v2H7v-2H5.5v-1H4v1H3v-1h1v-1.5H3V9H1V7h2V5.5h1V4H3V3h1v1h1.5V3H7zM6 6v4h4V6z"/></svg></button>
+  <button class="spd on" data-s="1">1×</button><button class="spd" data-s="2">2×</button><button class="spd" data-s="4">4×</button>
+  <nav id="tabs" aria-label="Paneles"><button data-tab="car">Carácter</button><button data-tab="tec">Ciencia</button><button data-tab="inf">Influencia</button><button data-tab="dip">Diplomacia</button></nav>
+</header>
+<main>
+<section>
+  <div class="mapwrap">
+    <canvas id="map" width="768" height="512" aria-label="Mapa del mundo"></canvas>
+    <button id="ticker" aria-label="Abrir la crónica"></button>
+    <div id="toast"></div>
+    <div id="card" hidden></div>
+    <div id="spy" hidden></div>
+    <div id="citypop" hidden></div>
+    <div id="start" class="ov"><div class="ovin">
+      <h1>Píxeles y Coronas</h1>
+      <p>Tu pueblo se gobierna solo. Tú eliges su líder y su carácter, qué inventa y cómo responde a lo que pasa.</p>
+      <details class="how"><summary>Cómo se juega</summary><ul class="rules">
+        <li><b>Carácter</b>: reparte el oro entre ejército, construcción, ciencia y cultura. Cambiarlo cuesta 12 segundos de reforma con la mitad de ingresos.</li>
+        <li><b>Tecnologías</b>: elige qué investigar en el árbol.</li>
+        <li><b>Influencia</b>: se acumula sola; gástala en fundar ciudades donde quieras, reclutar, acelerar la ciencia o en diplomacia.</li>
+        <li><b>Líder</b>: una pequeña ventaja propia. Los bots también tienen el suyo.</li>
+        <li><b>Recursos</b>: trigo, caballos, hierro y oro en el mapa. Cuentan si están en tu territorio; la Caballería pide caballos y el Hierro y la Pólvora, hierro.</li>
+        <li><b>Eras</b>: el árbol pasa por la Edad Antigua, la Media, la Industrial y la Moderna, donde está el Proyecto estelar, y tus ciudades y soldados cambian de aspecto.</li>
+        <li><b>Bárbaros</b>: montan campamentos y atacan a todos. Arrasar un campamento da influencia.</li>
+        <li><b>Edificios</b>: toca una de tus ciudades para darle una biblioteca, un templo, un cuartel o un mercado. Se pagan con construcción.</li>
+        <li><b>Cuidado al ir ganando</b>: si te acercas a una victoria, los bots se alían contra ti, te declaran la guerra y sus espías te sabotean. Cuanto más difícil, antes reaccionan.</li>
+        <li><b>Eventos</b>: cartas con dos opciones; si no eliges en 20 segundos, se elige la primera.</li>
+        <li><b>Ganas</b> por conquista (la mitad del mapa o ser el último), ciencia (Proyecto estelar), cultura (36000 puntos) o por puntuación a los 20 minutos.</li>
+      </ul></details>
+      <p>¿Con qué carácter empiezas?</p>
+      <div class="dial" id="startDial">
+        <button class="ag" data-d="0">Agresivo</button><button class="ne on" data-d="1">Neutral</button><button class="pa" data-d="2">Pacífico</button>
+      </div>
+      <div class="opt"><span>Tu líder</span><div id="leaders" class="row"></div></div>
+      <p class="note" id="leadd"></p>
+      <div class="opt"><span>Tu color</span><div id="colors" class="row"></div></div>
+      <div class="opt" id="optbots"><span>Bots rivales</span><div id="nbots" class="row"></div></div>
+      <div class="opt" id="optdif"><span>Dificultad</span><div id="difs" class="row"></div></div>
+      <p class="note" id="difd"></p>
+      <div id="coop" class="coopbox" hidden>
+        <p class="cooph">Cooperativo con un amigo</p>
+        <p id="coopst"></p>
+        <div id="hosts" class="row"></div>
+        <div class="row"><button id="mkhost">Crear partida cooperativa</button><button id="coopx" hidden>Cancelar</button></div>
+        <div class="row" id="joinrow" hidden><input id="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Código" aria-label="Código de sala"><button id="joinbtn">Unirse con código</button></div>
+      </div>
+      <button class="go" id="go">Empezar partida</button>
+    </div></div>
+    <div id="end" class="ov" hidden></div>
+  </div>
+  <p id="hover">Pasa el ratón por el mapa para ver qué hay en cada casilla. Rueda: zoom · clic derecho y arrastrar: mover el mapa.</p>
+  <div class="legend" id="legend"></div>
+  <div class="under"><div class="box" data-tab="cro" id="crobox"><h2>Crónica</h2><ul id="log"></ul></div><div class="box" data-tab="dip"><h2>Diplomacia</h2><div class="dip" id="dip"></div></div></div>
+</section>
+<aside id="side" class="locked" inert>
+  <div class="box" data-tab="car">
+    <h2>Carácter</h2>
+    <div class="dial" id="dial"><button class="ag" data-d="0">Agresivo</button><button class="ne" data-d="1">Neutral</button><button class="pa" data-d="2">Pacífico</button></div>
+    <div class="bars" id="bars"></div>
+    <p class="note" id="reform"></p>
+  </div>
+  <div class="box" data-tab="car"><div class="stats" id="stats"></div></div>
+  <div class="box" data-tab="tec">
+    <div class="hrow"><h2>Tecnologías</h2><button id="fold" class="fold">Ocultar árbol</button></div>
+    <div class="tree" id="tree"></div>
+    <div class="prog" id="prog"></div>
+    <p class="note" id="treenote"></p>
+  </div>
+  <div class="box" data-tab="inf" id="allybox" hidden><h2>Tu aliado</h2><div id="ally" class="dip"></div></div>
+  <div class="box" data-tab="inf">
+    <h2>Influencia: <span id="inf">0</span></h2>
+    <div class="acts" id="acts"></div>
+    <p class="note" id="actnote"></p>
+  </div>
+</aside>
+</main>
+<div id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="cft"><div><h2 id="cft">¿Reiniciar la partida?</h2><p>Perderás todo lo que llevas y volverás a la pantalla de inicio. La partida está en pausa mientras decides.</p><div class="row"><button id="cfno">No, seguir jugando</button><button id="cfyes" class="restart">Sí, reiniciar</button></div></div></div>
+<div id="ajustes" hidden role="dialog" aria-label="Ajustes"></div>
+<div id="rep" hidden><div><div class="hrow"><h2>Informe de la partida</h2><button id="repx">Cerrar</button></div><p class="note">Selecciona todo (Ctrl+A) y cópialo (Ctrl+C).</p><textarea id="reptxt" readonly></textarea></div></div>
+
+<script src="peerjs.min.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
